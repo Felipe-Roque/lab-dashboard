@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório Digital</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --raised: #ffffff;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+  --neutral: #c3c2b7;
+  --q1: #86b6ef; --q2: #2a78d6; --q3: #104281;
+  --seq0: #f0efec; --seq1: #cde2fb; --seq7: #0d366b;
+  --critical: #d03b3b; --warning: #fab219; --good: #0ca30c;
+  --wash: rgba(42,120,214,0.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #222220;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
+    --neutral: #5a5955;
+    --q1: #184f95; --q2: #3987e5; --q3: #9ec5f4;
+    --seq0: #2c2c2a; --seq1: #104281; --seq7: #b7d3f6;
+    --wash: rgba(57,135,229,0.14);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --raised: #222220;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
+  --neutral: #5a5955;
+  --q1: #184f95; --q2: #3987e5; --q3: #9ec5f4;
+  --seq0: #2c2c2a; --seq1: #104281; --seq7: #b7d3f6;
+  --wash: rgba(57,135,229,0.14);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 64px; }
+header.top { padding: 28px 0 8px; display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+h1 { font-size: 24px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+.sub { color: var(--ink-2); margin: 4px 0 0; font-size: 14px; }
+.badge { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-2); border: 1px solid var(--ring); border-radius: 999px; padding: 3px 10px; background: var(--surface); }
+.theme-btn { font: inherit; font-size: 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--ring); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+nav.tabs { position: sticky; top: 0; z-index: 5; background: var(--page); display: flex; gap: 4px; border-bottom: 1px solid var(--grid); margin: 16px 0 24px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs button { font: inherit; font-size: 14px; background: none; border: 0; color: var(--ink-2); padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--s1); font-weight: 600; }
+nav.tabs button:focus-visible { outline: 2px solid var(--s1); outline-offset: -2px; }
+section[role="tabpanel"][hidden] { display: none; }
+h2 { font-size: 18px; margin: 32px 0 4px; font-weight: 650; }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+.note { color: var(--ink-2); font-size: 13px; margin: 0 0 12px; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 860px) { .g2, .g3 { grid-template-columns: minmax(0, 1fr); } .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; min-width: 0; }
+.tile .label { color: var(--ink-2); font-size: 13px; }
+.tile .value { font-size: 24px; font-weight: 650; line-height: 1.2; margin-top: 2px; white-space: nowrap; }
+.tile .ctx { color: var(--muted); font-size: 12px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: 16px; }
+@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); } }
+.hero > .card > .value { font-size: 56px; font-weight: 650; line-height: 1; margin: 8px 0; }
+.finding { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--grid); }
+.finding:first-child { border-top: 0; padding-top: 0; }
+.finding .n { width: 28px; height: 28px; border-radius: 50%; background: var(--wash); color: var(--ink); display: grid; place-items: center; font-weight: 650; font-size: 13px; }
+.finding p { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }
+.alert { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--ring); border-left: 4px solid var(--critical); border-radius: 8px; padding: 10px 12px; background: var(--surface); font-size: 14px; }
+.alert .ico { color: var(--critical); font-weight: 700; }
+.chart { width: 100%; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11px; }
+.chart .lbl { fill: var(--ink-2); font-size: 12px; }
+.chart .val { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
+.chart .gl { stroke: var(--grid); stroke-width: 1; }
+.chart .ax { stroke: var(--axis); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 4px 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.legend i.line { height: 2px; border-radius: 1px; width: 14px; }
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--raised); color: var(--ink); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); max-width: 300px; opacity: 0; transition: opacity .08s; }
+.tip b { font-weight: 600; }
+.tip .row { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.tip .row i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+.tip .v { font-variant-numeric: tabular-nums; }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--ring); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 600; font-size: 12px; position: sticky; top: 0; background: var(--surface); cursor: pointer; user-select: none; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: var(--wash); }
+tbody tr:last-child td { border-bottom: 0; }
+.wrapcell { white-space: normal; min-width: 340px; font-size: 12px; color: var(--ink-2); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; align-items: center; }
+.filters select, .filters input { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
+.filters .count { color: var(--muted); font-size: 12px; margin-left: auto; }
+.pill { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--ring); color: var(--ink-2); }
+.mixbar { display: flex; gap: 1px; height: 10px; width: 120px; border-radius: 3px; overflow: hidden; background: var(--surface); }
+.mixbar span { display: block; height: 100%; }
+ul.clean { margin: 8px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+ul.clean li { margin: 4px 0; }
+.small-mult { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.small-mult .card { padding: 12px; }
+.small-mult h3 { font-size: 12px; font-weight: 600; }
+.small-mult .meta { font-size: 11px; color: var(--muted); }
+footer { margin-top: 48px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--grid); padding-top: 12px; }
+details summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.chips button { font: inherit; font-size: 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--ring); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.chips button[aria-pressed="true"] { color: var(--ink); border-color: var(--s1); background: var(--wash); font-weight: 600; }
+.chips button:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+.chips .sep { flex-basis: 100%; height: 0; }
+.turma-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 0 0 4px; }
+.turma-head h2 { margin: 0; font-size: 17px; }
+tr.clickable { cursor: pointer; }
+.trilha { display: inline-flex; gap: 2px; vertical-align: middle; }
+.trilha i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; background: var(--seq0); border: 1px solid var(--grid); }
+.trilha i.ok { background: var(--s3); border-color: var(--s3); }
+.trilha i.nok { background: var(--s2); border-color: var(--s2); }
+.fb { max-width: 820px; }
+.fb section { padding: 16px 0; border-top: 1px solid var(--grid); }
+.fb section:first-of-type { border-top: 0; padding-top: 4px; }
+.fb h3 { font-size: 15px; margin: 0 0 8px; }
+.fb ul { padding-left: 20px; margin: 8px 0; color: var(--ink-2); font-size: 14px; }
+.fb li { margin: 6px 0; }
+.fb li b { color: var(--ink); }
+.fb .focus { padding: 10px 12px; border-left: 4px solid var(--s2); background: var(--surface); border-radius: 0 8px 8px 0; margin: 8px 0; font-size: 14px; color: var(--ink-2); }
+.fb .focus b { color: var(--ink); }
+.fb .book { padding: 10px 12px; border-left: 4px solid var(--s3); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 14px; color: var(--ink-2); }
+.fb .code { color: var(--muted); font: 12px/1.45 ui-monospace, monospace; overflow-wrap: anywhere; display: block; margin-top: 4px; }
+.fb .eyebrow { color: var(--s1); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.fb footer { margin-top: 8px; border-top: 1px solid var(--grid); }
+.print-btn { font: inherit; font-size: 12px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--ring); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+@media print {
+  header.top, nav.tabs, .chips, .print-btn, footer#rodape, section[role="tabpanel"]:not(#t-feedback) { display: none !important; }
+  body { background: #fff; }
+  .card { border: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Laboratório Digital — desempenho das turmas</h1>
+      <p class="sub" id="periodo"></p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="badge">Somente leitura · alunos anonimizados</span>
+      <button class="theme-btn" id="themeBtn" type="button">Tema</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" aria-controls="t-geral" id="b-geral">Visão geral</button>
+    <button role="tab" aria-selected="false" aria-controls="t-praticas" id="b-praticas">Práticas e completude</button>
+    <button role="tab" aria-selected="false" aria-controls="t-turma" id="b-turma">Painel da turma</button>
+    <button role="tab" aria-selected="false" aria-controls="t-alunos" id="b-alunos">Alunos</button>
+    <button role="tab" aria-selected="false" aria-controls="t-feedback" id="b-feedback">Feedback docente</button>
+    <button role="tab" aria-selected="false" aria-controls="t-metodo" id="b-metodo">Método</button>
+  </nav>
+
+  <!-- ===================== VISÃO GERAL ===================== -->
+  <section role="tabpanel" id="t-geral" aria-labelledby="b-geral">
+    <div id="alertas"></div>
+    <div class="grid g4" id="kpiTiles"></div>
+
+    <h2>Turmas</h2>
+    <p class="note">Clique numa linha para abrir o painel da turma. Os filtros valem também para o mapa de completude na aba Práticas.</p>
+    <div class="filters" id="fGeral"></div>
+    <div class="tbl-wrap" style="max-height:60vh"><table id="tblTurmas"></table></div>
+
+    <h2>Perfil de desempenho por período letivo</h2>
+    <p class="note">Alto = acurácia e velocidade acima da média do Lab; Baixo = as duas abaixo; Intermediário = uma de cada.</p>
+    <div class="card"><div class="legend" id="lgPerfil"></div><div class="chart" id="chPerfil"></div></div>
+  </section>
+
+  <!-- ===================== PRÁTICAS ===================== -->
+  <section role="tabpanel" id="t-praticas" aria-labelledby="b-praticas" hidden>
+    <h2>Completude por prática</h2>
+    <p class="note">Alunos que iniciaram a prática e chegaram a uma montagem correta. A acurácia mostra quantas tentativas foram necessárias.</p>
+    <div class="grid g2">
+      <div class="card"><h3>Elétricas</h3><div class="legend" id="lgComplE"></div><div class="chart" id="chComplE"></div></div>
+      <div class="card"><h3>Pneumáticas</h3><div class="legend" id="lgComplP"></div><div class="chart" id="chComplP"></div></div>
+    </div>
+    <h2>Tempo até acertar e pace por prática</h2>
+    <div class="grid g2">
+      <div class="card"><h3>Tempo até acertar (min, mediana)</h3><p class="note">Tempo ativo até a 1ª montagem correta.</p><div class="chart" id="chTempoPrat"></div></div>
+      <div class="card"><h3>Pace (s, mediana)</h3><p class="note">Intervalo médio entre ações.</p><div class="chart" id="chPacePrat"></div></div>
+    </div>
+    <h2>Completude por turma e prática</h2>
+    <p class="note" id="matrizNote">% dos alunos que iniciaram a prática e a concluíram. Célula vazia = ninguém da turma iniciou.</p>
+    <div class="card"><div class="chart" id="chMatriz"></div></div>
+    <h2>Tabela de práticas</h2>
+    <div class="tbl-wrap"><table id="tblPraticas"></table></div>
+  </section>
+
+  <!-- ===================== PAINEL DA TURMA ===================== -->
+  <section role="tabpanel" id="t-turma" aria-labelledby="b-turma" hidden>
+    <div class="filters" id="pickTurma"></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="turma-head"><h2 id="ltNome"></h2><span class="pill" id="ltTipo"></span></div>
+      <p class="note" id="ltMeta" style="margin:0"></p>
+    </div>
+    <div class="grid g4" id="ltTiles"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Completude por prática</h3><p class="note">% dos alunos da turma que concluíram. O traço marca o Lab.</p><div class="chart" id="chLtCompl"></div></div>
+      <div class="card"><h3>Acurácia por prática</h3><p class="note">Montagens corretas / avaliadas. O traço marca o Lab.</p><div class="chart" id="chLtAcc"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h3>Tempo até acertar por prática (min)</h3><p class="note">Mediana. Menor = mais rápido. O traço marca o Lab.</p><div class="chart" id="chLtTempo"></div></div>
+      <div class="card"><h3>Acurácia × velocidade por aluno</h3><p class="note">Escores z por prática contra todos os alunos do Lab (0 = média).</p><div class="legend" id="lgLtPerfil"></div><div class="chart" id="chLtScatter"></div></div>
+    </div>
+    <h2>Alunos da turma</h2>
+    <p class="note">Trilha: <span class="trilha"><i class="ok"></i></span> concluiu · <span class="trilha"><i class="nok"></i></span> iniciou sem concluir · <span class="trilha"><i></i></span> não iniciou. Passe o mouse para ver a prática.</p>
+    <div class="tbl-wrap" style="max-height:70vh"><table id="tblLtAlunos"></table></div>
+  </section>
+
+  <!-- ===================== ALUNOS ===================== -->
+  <section role="tabpanel" id="t-alunos" aria-labelledby="b-alunos" hidden>
+    <h2>Todos os alunos (anonimizados)</h2>
+    <p class="note">Uma linha por aluno. O código "Aluno NNNN" é aleatório e não tem relação com o nome. A tabela mostra até 500 alunos por vez; use os filtros.</p>
+    <div class="filters">
+      <span id="fAlunosTurma" style="display:contents"></span>
+      <select id="fTurma" aria-label="Filtrar por turma"><option value="">Todas as turmas</option></select>
+      <select id="fPerfil" aria-label="Filtrar por perfil"><option value="">Todos os perfis</option></select>
+      <span class="count" id="fCount"></span>
+    </div>
+    <div class="tbl-wrap" style="max-height:75vh"><table id="tblAlunos"></table></div>
+  </section>
+
+  <!-- ===================== FEEDBACK ===================== -->
+  <section role="tabpanel" id="t-feedback" aria-labelledby="b-feedback" hidden>
+    <h2>Feedback docente por turma</h2>
+    <p class="note">Mesmo formato do resumo enviado ao professor das turmas QA PIII: práticas com mais montagens incorretas, ligações erradas mais recorrentes comparadas ao gabarito, conceito do livro e alunos para acompanhar. Gerado a partir dos logs; revise antes de enviar.</p>
+    <div class="filters" id="pickFb"></div>
+    <div class="card fb" id="fbCard"></div>
+  </section>
+
+  <!-- ===================== MÉTODO ===================== -->
+  <section role="tabpanel" id="t-metodo" aria-labelledby="b-metodo" hidden>
+    <h2>Dados e métricas</h2>
+    <div class="card">
+      <ul class="clean">
+        <li><b>Fonte:</b> logs do Laboratório Digital (logs_por_usuarios), uma linha por sessão de prática; os eventos do campo content são extraídos com o mesmo processamento de 01_data_loader.py. Modo Livre e Tutorial contam como uso, mas não entram nas métricas; Detecção de Falha não tem marcador de acerto no log e também fica de fora.</li>
+        <li><b>Acurácia:</b> montagens corretas / (corretas + incorretas), pelos marcadores ASSEMBLY CORRECT e ASSEMBLY INCORRECT (inclui os de fluido nas práticas pneumáticas).</li>
+        <li><b>Completude:</b> práticas iniciadas pelo aluno que chegaram a uma montagem correta.</li>
+        <li><b>Velocidade:</b> inverso do tempo ativo até a primeira montagem correta, somando as sessões do aluno na prática; expressa em práticas por hora. Quem não acertou não tem velocidade naquela prática.</li>
+        <li><b>Pace:</b> intervalo médio entre ações consecutivas. Intervalos acima de 5 min contam como 5 min.</li>
+        <li><b>Perfil:</b> média dos escores z de acurácia e velocidade por prática, contra todos os alunos do Lab. Alto = os dois acima da média; Baixo = os dois abaixo; Intermediário = um de cada; Sem dados = sem montagem avaliada ou sem prática concluída.</li>
+      </ul>
+    </div>
+    <h2>Turmas</h2>
+    <div class="card">
+      <ul class="clean">
+        <li>A turma de cada aluno vem da planilha de status das práticas (estudantes_status_praticas_2026). "X de Y alunos" = alunos com registro no Lab / alunos da turma na planilha.</li>
+        <li>Período e cidade são lidos do nome da turma. Usuários do Lab que não estão na planilha (professores, contas de teste) ficam de fora.</li>
+      </ul>
+    </div>
+    <h2>Feedback docente</h2>
+    <div class="card">
+      <ul class="clean">
+        <li><b>Práticas em destaque:</b> as duas com maior % de sessões com ao menos um marcador de montagem incorreta (mínimo de 5 sessões).</li>
+        <li><b>Ligações para conferir:</b> cabos ligados fora do gabarito da prática (compiladoC.csv, Práticas 1 a 8), contados por sessão. As práticas pneumáticas e as elétricas a partir da 9 ainda não têm gabarito.</li>
+        <li><b>Conceito do livro:</b> trecho do material Acionamentos Eletroeletrônicos mais próximo dos termos da prática em destaque.</li>
+        <li><b>Alunos para acompanhar:</b> perfil Baixo, com a prática de pior resultado.</li>
+        <li>Práticas com muitas montagens avaliadas e nenhuma correta são tratadas como provável falha do simulador e ficam fora do feedback.</li>
+      </ul>
+    </div>
+    <h2>Anonimização</h2>
+    <div class="card">
+      <ul class="clean">
+        <li>Nomes de alunos substituídos por códigos aleatórios ("Aluno NNN"). Nomes, e-mails e nomes de professores não são publicados.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer id="rodape"></footer>
+</div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="dados.js"></script>
+<script>
+(() => {
+const D = window.DADOS;
+document.querySelectorAll('[role="tabpanel"]').forEach((p) => { p.hidden = false; });
+const fitW = (host, w) => Math.max(320, host.clientWidth || w);
+const root = document.documentElement;
+try { const t = localStorage.getItem("lab-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+const $ = (s) => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pct = (x, d = 0) => x == null ? "—" : (x * 100).toFixed(d).replace(".", ",") + "%";
+const num = (x, d = 0) => x == null ? "—" : Number(x).toLocaleString("pt-BR", { maximumFractionDigits: d, minimumFractionDigits: d });
+const compact = (x) => x >= 1000 ? (x / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : num(x);
+const dataBR = (s) => { const [y, m, d] = s.split("-"); return `${d}/${m}`; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// ---------- tooltip
+const tip = $("#tip");
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+const hideTip = () => { tip.style.opacity = 0; };
+const trow = (color, label, value) => `<div class="row"><span>${color ? `<i style="background:var(${color})"></i>` : ""}${esc(label)}</span><span class="v">${value}</span></div>`;
+
+function el(tag, attrs = {}, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function svgFor(host, w, h) {
+  host.innerHTML = "";
+  return el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }, host);
+}
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+// rounded-end bar path: square at baseline, 4px radius at data end
+function hbarPath(x, y, w, h) {
+  const r = Math.min(4, w, h / 2);
+  if (w <= 0) return "";
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function vbarPath(x, y, w, h) { // y = top
+  const r = Math.min(4, h, w / 2);
+  if (h <= 0) return "";
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function legend(host, items) {
+  host.innerHTML = items.map(([label, color, line]) => `<span><i class="${line ? "line" : ""}" style="background:var(${color})"></i>${esc(label)}</span>`).join("");
+}
+
+// Horizontal bars, one series. rows: [{label, value, tip}]
+function hbars(host, rows, { fmt = num, color = "--s1", max, labelW = 180, barH = 18, gap = 10, W = 560 } = {}) {
+  W = fitW(host, W);
+  const H = rows.length * (barH + gap) + 4;
+  const svg = svgFor(host, W, H);
+  const mx = max ?? niceMax(Math.max(...rows.map((r) => r.value)));
+  const x0 = labelW, x1 = W - 56;
+  el("line", { x1: x0, x2: x0, y1: 0, y2: H - 4, class: "ax" }, svg);
+  rows.forEach((r, i) => {
+    const y = i * (barH + gap) + 2;
+    const t = el("text", { x: x0 - 8, y: y + barH / 2 + 4, "text-anchor": "end", class: "lbl" }, svg);
+    const lab = r.label.length > 34 ? r.label.slice(0, 33) + "…" : r.label;
+    t.textContent = lab;
+    const w = Math.max(0, (r.value / mx) * (x1 - x0));
+    el("path", { d: hbarPath(x0, y, w, barH), fill: `var(${r.color || color})` }, svg);
+    const v = el("text", { x: x0 + w + 6, y: y + barH / 2 + 4, class: "val" }, svg);
+    v.textContent = fmt(r.value);
+    const hit = el("rect", { x: 0, y: y - gap / 2, width: W, height: barH + gap, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", (e) => showTip(e, r.tip || `<b>${esc(r.label)}</b>${trow(r.color || color, "", fmt(r.value))}`));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+}
+
+// Grouped horizontal bars: rows [{label, values:[...]}], series [{name,color,fmt}]
+function hbarsGrouped(host, rows, series, { labelW = 160, W = 560 } = {}) {
+  W = fitW(host, W);
+  const bh = 12, inner = 2, gap = 14;
+  const gh = series.length * bh + (series.length - 1) * inner;
+  const H = rows.length * (gh + gap);
+  const svg = svgFor(host, W, H);
+  const x0 = labelW, x1 = W - 70;
+  el("line", { x1: x0, x2: x0, y1: 0, y2: H - gap + 2, class: "ax" }, svg);
+  rows.forEach((r, i) => {
+    const y = i * (gh + gap);
+    const t = el("text", { x: x0 - 8, y: y + gh / 2 + 4, "text-anchor": "end", class: "lbl" }, svg);
+    t.textContent = r.label;
+    series.forEach((s, j) => {
+      const mx = s.max;
+      const w = (r.values[j] / mx) * (x1 - x0);
+      const yy = y + j * (bh + inner);
+      el("path", { d: hbarPath(x0, yy, w, bh), fill: `var(${s.color})` }, svg);
+      el("text", { x: x0 + w + 6, y: yy + bh - 2, class: "val" }, svg).textContent = s.fmt(r.values[j]);
+    });
+    const hit = el("rect", { x: 0, y: y - gap / 2, width: W, height: gh + gap, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", (e) => showTip(e, `<b>${esc(r.label)}</b>` + series.map((s, j) => trow(s.color, s.name, s.fmt(r.values[j]))).join("")));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+}
+
+// Time series: columns (daily) or line. pts [{x:label, y}]
+function timeSeries(host, pts, { kind = "col", color = "--s1", fmt = num, W = 560, H = 200, xfmt = dataBR, name = "" } = {}) {
+  W = fitW(host, W);
+  const svg = svgFor(host, W, H);
+  const L = 40, R = 10, T = 10, B = 24;
+  const mx = niceMax(Math.max(...pts.map((p) => p.y)));
+  const iw = W - L - R, ih = H - T - B;
+  for (let k = 0; k <= 4; k++) {
+    const y = T + ih - (k / 4) * ih;
+    el("line", { x1: L, x2: W - R, y1: y, y2: y, class: k ? "gl" : "ax" }, svg);
+    el("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, svg).textContent = compact((mx * k) / 4);
+  }
+  const n = pts.length, step = iw / n;
+  const tickEvery = Math.ceil(n / 7);
+  pts.forEach((p, i) => {
+    if (i % tickEvery === 0) el("text", { x: L + step * i + step / 2, y: H - 6, "text-anchor": "middle" }, svg).textContent = xfmt(p.x);
+  });
+  if (kind === "col") {
+    const bw = Math.max(1, Math.min(24, step - 2));
+    pts.forEach((p, i) => {
+      const h = (p.y / mx) * ih;
+      el("path", { d: vbarPath(L + step * i + (step - bw) / 2, T + ih - h, bw, h), fill: `var(${color})` }, svg);
+    });
+  } else {
+    const xy = pts.map((p, i) => [L + step * i + step / 2, T + ih - (p.y / mx) * ih]);
+    el("path", { d: `M${xy[0][0]},${T + ih}` + xy.map(([x, y]) => `L${x},${y}`).join("") + `L${xy[n - 1][0]},${T + ih}Z`, fill: `var(${color})`, opacity: 0.1 }, svg);
+    el("path", { d: "M" + xy.map(([x, y]) => `${x},${y}`).join("L"), fill: "none", stroke: `var(${color})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const last = xy[n - 1];
+    el("circle", { cx: last[0], cy: last[1], r: 4, fill: `var(${color})`, stroke: "var(--surface)", "stroke-width": 2 }, svg);
+  }
+  const cross = el("line", { y1: T, y2: T + ih, class: "ax", opacity: 0 }, svg);
+  const hit = el("rect", { x: L, y: T, width: iw, height: ih, fill: "transparent" }, svg);
+  hit.addEventListener("mousemove", (e) => {
+    const b = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - b.left) * (W / b.width) - L) / step)));
+    const cx = L + step * i + step / 2;
+    cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("opacity", 1);
+    showTip(e, `<b>${xfmt(pts[i].x)}</b>${trow(color, name, fmt(pts[i].y))}`);
+  });
+  hit.addEventListener("mouseleave", () => { cross.setAttribute("opacity", 0); hideTip(); });
+}
+
+// 100% stacked horizontal bars. rows [{label, parts:{key:val}}]
+function stacked(host, rows, keys, colors, { labelW = 210, W = 760, barH = 16, gap = 10 } = {}) {
+  W = fitW(host, W);
+  const H = rows.length * (barH + gap);
+  const svg = svgFor(host, W, H);
+  const x0 = labelW, x1 = W - 4, iw = x1 - x0;
+  rows.forEach((r, i) => {
+    const y = i * (barH + gap);
+    el("text", { x: x0 - 8, y: y + barH / 2 + 4, "text-anchor": "end", class: "lbl" }, svg).textContent = r.label;
+    const tot = keys.reduce((s, k) => s + (r.parts[k] || 0), 0) || 1;
+    let x = x0;
+    keys.forEach((k, j) => {
+      const w = ((r.parts[k] || 0) / tot) * iw;
+      if (w > 0.5) {
+        const isLast = keys.slice(j + 1).every((kk) => !(r.parts[kk] > 0));
+        el("path", { d: isLast ? hbarPath(x, y, Math.max(0, w), barH) : `M${x},${y}h${Math.max(0, w - 2)}v${barH}h${-Math.max(0, w - 2)}Z`, fill: `var(${colors[k]})` }, svg);
+        if (w > 38) {
+          const t = el("text", { x: x + 6, y: y + barH / 2 + 4, fill: k === "Intermediário" || k === "Sem dados" ? "#0b0b0b" : "#ffffff", style: "font-size:11px" }, svg);
+          t.textContent = pct((r.parts[k] || 0) / tot);
+        }
+      }
+      x += w;
+    });
+    const hit = el("rect", { x: 0, y: y - gap / 2, width: W, height: barH + gap, fill: "transparent" }, svg);
+    hit.addEventListener("mousemove", (e) => showTip(e, `<b>${esc(r.label)}</b>` + keys.map((k) => trow(colors[k], k, pct((r.parts[k] || 0) / tot))).join("")));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+}
+
+function sortableTable(table, cols, rows, initial, limit) {
+  let key = initial?.key, dir = initial?.dir ?? -1;
+  function render() {
+    const sorted = key ? [...rows].sort((a, b) => {
+      const c = cols.find((c) => c.key === key), va = c.sort ? c.sort(a) : a[key], vb = c.sort ? c.sort(b) : b[key];
+      return (va > vb ? 1 : va < vb ? -1 : 0) * dir;
+    }) : rows;
+    table.innerHTML = `<thead><tr>${cols.map((c) => `<th class="${c.num ? "num" : ""}" data-k="${c.key}" ${c.key === key ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""} title="${esc(c.title || "")}">${c.label}</th>`).join("")}</tr></thead>
+      <tbody>${(limit ? sorted.slice(0, limit) : sorted).map((r) => `<tr>${cols.map((c) => `<td class="${c.num ? "num" : ""} ${c.cls || ""}">${c.fmt ? c.fmt(r) : esc(r[c.key])}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    table.querySelectorAll("th").forEach((th) => th.addEventListener("click", () => {
+      const k = th.dataset.k; if (key === k) dir = -dir; else { key = k; dir = -1; } render();
+    }));
+  }
+  render();
+  return (newRows) => { rows = newRows; render(); };
+}
+
+const K = D.kpis;
+const PERF = ["Alto", "Intermediário", "Baixo", "Sem dados"];
+const PFCOL = { Alto: "--s3", "Intermediário": "--s4", Baixo: "--s2", "Sem dados": "--neutral" };
+const curto = (p) => p.replace(/^Prática (\d+) - /, "P$1 · ").replace(" - Circuito de ", " – ").replace("Cilindro Simples Ação – ", "CSA · ").replace("Cilindro Dupla Ação – ", "CDA · ");
+const minFmt = (v) => v == null ? "—" : num(v, 1) + " min";
+const sFmt = (v) => v == null ? "—" : num(v, 1) + " s";
+const tile = ([l, v, c]) => `<div class="card tile"><div class="label">${l}</div><div class="value">${v}</div><div class="ctx">${c}</div></div>`;
+const share = (t, k) => { const n = t.alunos - (t.perfis["Sem dados"] || 0); return n ? (t.perfis[k] || 0) / n : null; };
+const compl = (t) => t.tentadas ? t.concluidas / t.tentadas : null;
+const labPrat = Object.fromEntries(D.lab_por_pratica.map((p) => [p.pratica, p]));
+const suspeita = new Set(D.suspeitas);
+const pill = (p) => `<span class="pill"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(${PFCOL[p]});margin-right:4px"></i>${esc(p)}</span>`;
+
+// ---------- header / footer
+const dataBRano = (s) => s.split("-").reverse().join("/");
+$("#periodo").textContent = `Logs de ${dataBRano(D.periodo[0])} a ${dataBRano(D.periodo[1])} · ${num(K.alunos)} alunos · ${num(K.turmas)} turmas · ${num(K.sessoes)} sessões`;
+$("#rodape").textContent = `Dados gerados em ${D.gerado_em.split("-").reverse().join("/")} a partir dos logs do Laboratório Digital. Painel somente leitura; nomes de alunos e professores não são publicados.`;
+
+// ---------- VISÃO GERAL
+$("#alertas").innerHTML = D.lab_por_pratica.filter((p) => suspeita.has(p.pratica)).map((p) => `<div class="alert" style="margin:0 0 16px"><span class="ico" aria-hidden="true">!</span><div><b>${esc(p.pratica)}:</b> ${num(p.tentativas)} montagens avaliadas por ${p.alunos} alunos e nenhuma correta. Provável falha no gabarito ou na validação do simulador; os números dessa prática não refletem o desempenho dos alunos e ela fica fora do feedback.</div></div>`).join("");
+$("#kpiTiles").innerHTML = [
+  ["Alunos no Lab", num(K.alunos), `de ${num(K.matriculados)} na planilha · ${num(K.horas)} h de uso ativo`],
+  ["Completude", pct(compl(K)), `${num(K.concluidas)} de ${num(K.tentadas)} práticas iniciadas`],
+  ["Acurácia", pct(K.acuracia), "montagens corretas / avaliadas"],
+  ["Velocidade", num(K.vel_med, 1) + " práticas/h", `tempo até acertar: ${minFmt(K.tempo_med)} (mediana)`],
+  ["Pace", sFmt(K.pace_med), "mediana do intervalo entre ações"],
+  ["Perfil alto", pct(share(K, "Alto")), `${K.perfis.Alto || 0} alunos`],
+  ["Perfil baixo", pct(share(K, "Baixo")), `${K.perfis.Baixo || 0} alunos`],
+  ["Sessões", num(K.sessoes), `${num(K.sessoes_livre)} em Modo Livre/Tutorial · ${num(K.sessoes_falha)} em Detecção de Falha`],
+].map(tile).join("");
+
+const PERIODOS = [...new Set(D.turmas.map((t) => t.periodo).filter(Boolean))].sort().reverse();
+const CIDADES = [...new Set(D.turmas.map((t) => t.cidade).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+const opts = (arr, todos) => `<option value="">${todos}</option>` + arr.map((v) => `<option>${esc(v)}</option>`).join("");
+// período, cidade e busca por texto; chama onChange com as turmas que passam no filtro e devolve a função que limpa os filtros
+function filtroTurmas(host, onChange) {
+  host.insertAdjacentHTML("afterbegin", `<select data-f="periodo" aria-label="Período">${opts(PERIODOS, "Todos os períodos")}</select><select data-f="cidade" aria-label="Cidade">${opts(CIDADES, "Todas as cidades")}</select><input type="search" data-f="q" placeholder="Buscar turma ou código" aria-label="Buscar turma">`);
+  const v = (k) => host.querySelector(`[data-f="${k}"]`).value;
+  const get = () => { const q = v("q").toLowerCase(); return D.turmas.filter((t) => (!v("periodo") || t.periodo === v("periodo")) && (!v("cidade") || t.cidade === v("cidade")) && (!q || t.turma.toLowerCase().includes(q))); };
+  host.querySelectorAll("[data-f]").forEach((e) => e.addEventListener("input", () => onChange(get())));
+  return () => { host.querySelectorAll("[data-f]").forEach((e) => { e.value = ""; }); onChange(get()); };
+}
+const tbl = $("#tblTurmas");
+const updTurmas = sortableTable(tbl, [
+  { key: "turma", label: "Turma" },
+  { key: "periodo", label: "Período" },
+  { key: "cidade", label: "Cidade" },
+  { key: "familia", label: "Tipo de prática" },
+  { key: "alunos", label: "Alunos", num: true, fmt: (r) => `${r.alunos}${r.matriculados ? " / " + r.matriculados : ""}` },
+  { key: "concl", label: "Completude", num: true, fmt: (r) => pct(compl(r)), sort: compl, title: "práticas iniciadas que chegaram a uma montagem correta" },
+  { key: "acuracia", label: "Acurácia", num: true, fmt: (r) => pct(r.acuracia) },
+  { key: "vel_med", label: "Velocidade", num: true, fmt: (r) => r.vel_med == null ? "—" : num(r.vel_med, 1) + "/h", title: "práticas concluídas por hora (mediana)" },
+  { key: "tempo_med", label: "Tempo até acertar", num: true, fmt: (r) => minFmt(r.tempo_med) },
+  { key: "pace_med", label: "Pace", num: true, fmt: (r) => sFmt(r.pace_med) },
+  { key: "baixo", label: "% perfil baixo", num: true, fmt: (r) => pct(share(r, "Baixo")), sort: (r) => share(r, "Baixo") ?? -1 },
+  { key: "sessoes", label: "Sessões", num: true, fmt: (r) => num(r.sessoes) },
+], D.turmas, { key: "alunos", dir: -1 });
+$("#fGeral").insertAdjacentHTML("beforeend", `<span class="count" id="fGeralCount">${D.turmas.length} turmas</span>`);
+filtroTurmas($("#fGeral"), (rows) => { updTurmas(rows); matriz(rows); $("#fGeralCount").textContent = `${rows.length} de ${D.turmas.length} turmas`; });
+const wireRows = () => tbl.querySelectorAll("tbody tr").forEach((tr) => {
+  tr.classList.add("clickable");
+  tr.addEventListener("click", () => { const k = D.turmas.findIndex((x) => x.turma === tr.cells[0].textContent); if (k >= 0) { abrir(k); select($("#b-turma")); scrollTo(0, 0); } });
+});
+new MutationObserver(wireRows).observe(tbl, { childList: true });
+wireRows();
+
+legend($("#lgPerfil"), PERF.map((p) => [p, PFCOL[p]]));
+stacked($("#chPerfil"), PERIODOS.map((per) => {
+  const parts = {};
+  D.turmas.filter((t) => t.periodo === per).forEach((t) => PERF.forEach((p) => { parts[p] = (parts[p] || 0) + (t.perfis[p] || 0); }));
+  return { label: `${per} · ${num(PERF.reduce((s, p) => s + (parts[p] || 0), 0))} alunos`, parts };
+}), PERF, PFCOL, { W: 1100, labelW: 170 });
+
+// ---------- PRÁTICAS
+const pr = D.lab_por_pratica.filter((p) => !suspeita.has(p.pratica));
+const serieCompl = [
+  { name: "% concluíram", color: "--s3", fmt: (v) => pct(v), max: 1 },
+  { name: "Acurácia", color: "--s1", fmt: (v) => pct(v), max: 1 },
+];
+["E", "P"].forEach((f) => {
+  const fam = f === "E" ? "Elétrica" : "Pneumática";
+  legend($("#lgCompl" + f), serieCompl.map((s) => [s.name, s.color]));
+  hbarsGrouped($("#chCompl" + f), pr.filter((p) => p.familia === fam).map((p) => ({ label: curto(p.pratica).length > 34 ? curto(p.pratica).slice(0, 33) + "…" : curto(p.pratica), values: [p.pct_concluiu ?? 0, p.acuracia ?? 0] })), serieCompl, { labelW: 230, W: 540 });
+});
+const ordemTempo = pr.filter((p) => p.tempo_med != null && p.alunos >= 5);
+hbars($("#chTempoPrat"), ordemTempo.map((p) => ({ label: curto(p.pratica), value: p.tempo_med, tip: `<div style="white-space:normal"><b>${esc(p.pratica)}</b></div>${trow("--s1", "Tempo até acertar", minFmt(p.tempo_med))}${trow("", "Velocidade", num(p.vel_med, 1) + " práticas/h")}${trow("", "Alunos", p.alunos)}` })), { fmt: (v) => num(v, 1), labelW: 230, W: 540 });
+hbars($("#chPacePrat"), ordemTempo.map((p) => ({ label: curto(p.pratica), value: p.pace_med, color: "--s5" })), { fmt: (v) => num(v, 1), labelW: 230, W: 540 });
+
+function matriz(lista) {
+  const MAX = 40, linhas = [...lista].sort((a, b) => b.alunos - a.alunos).slice(0, MAX);
+  $("#matrizNote").textContent = `% dos alunos que iniciaram a prática e a concluíram. Célula vazia = ninguém da turma iniciou. ` + (lista.length > MAX ? `Mostrando as ${MAX} turmas com mais alunos de ${lista.length}; use os filtros da Visão geral.` : `${lista.length} turmas (filtros da Visão geral).`);
+  const host = $("#chMatriz"), usadas = new Set(linhas.flatMap((t) => t.por_pratica.map((p) => p.pratica)));
+  const praticas = pr.filter((p) => p.alunos >= 5 && usadas.has(p.pratica)).map((p) => p.pratica);
+  if (!linhas.length || !praticas.length) { host.innerHTML = `<p class="note">Nenhuma turma no filtro.</p>`; return; }
+  const W = Math.max(fitW(host, 1100), 260 + praticas.length * 30), L = 250, T = 120, ch = 22;
+  const cw = (W - L - 4) / praticas.length, H = T + linhas.length * (ch + 3) + 4;
+  const svg = svgFor(host, W, H);
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const c1 = hex(css("--seq1")), c7 = hex(css("--seq7"));
+  praticas.forEach((p, j) => {
+    const x = L + j * cw + cw / 2;
+    const t = el("text", { x, y: T - 6, transform: `rotate(-55 ${x} ${T - 6})`, class: "lbl", style: "font-size:11px" }, svg);
+    t.textContent = curto(p).slice(0, 26);
+  });
+  linhas.forEach((t, i) => {
+    const y = T + i * (ch + 3), by = Object.fromEntries(t.por_pratica.map((p) => [p.pratica, p]));
+    el("text", { x: L - 8, y: y + ch / 2 + 4, "text-anchor": "end", class: "lbl" }, svg).textContent = t.turma.length > 36 ? t.turma.slice(0, 35) + "…" : t.turma;
+    praticas.forEach((p, j) => {
+      const v = by[p];
+      if (!v) return;
+      const k = v.pct_concluiu ?? 0;
+      const rc = el("rect", { x: L + j * cw + 1, y, width: cw - 2, height: ch, rx: 3, fill: `rgb(${c1.map((c, q) => Math.round(c + (c7[q] - c) * k)).join(",")})` }, svg);
+      if (cw > 26) el("text", { x: L + j * cw + cw / 2, y: y + ch / 2 + 4, "text-anchor": "middle", style: `font-size:10px;fill:${k > 0.55 ? "#fff" : "var(--ink)"}` }, svg).textContent = Math.round(k * 100);
+      rc.addEventListener("mousemove", (e) => showTip(e, `<b>${esc(t.turma)}</b><div style="white-space:normal">${esc(p)}</div>${trow("", "Concluíram", `${v.concluiram} de ${v.alunos} (${pct(k)})`)}${trow("", "Acurácia", pct(v.acuracia))}${trow("", "Tempo até acertar", minFmt(v.tempo_med))}`));
+      rc.addEventListener("mouseleave", hideTip);
+    });
+  });
+}
+matriz(D.turmas);
+
+sortableTable($("#tblPraticas"), [
+  { key: "pratica", label: "Prática", fmt: (r) => esc(r.pratica) + (suspeita.has(r.pratica) ? ` <span class="pill" style="color:var(--critical)">verificar simulador</span>` : "") },
+  { key: "familia", label: "Tipo" },
+  { key: "alunos", label: "Alunos", num: true },
+  { key: "pct_concluiu", label: "Completude", num: true, fmt: (r) => pct(r.pct_concluiu) },
+  { key: "acuracia", label: "Acurácia", num: true, fmt: (r) => pct(r.acuracia) },
+  { key: "tempo_med", label: "Tempo até acertar", num: true, fmt: (r) => minFmt(r.tempo_med), sort: (r) => r.tempo_med ?? -1 },
+  { key: "vel_med", label: "Velocidade", num: true, fmt: (r) => r.vel_med == null ? "—" : num(r.vel_med, 1) + "/h", sort: (r) => r.vel_med ?? -1 },
+  { key: "pace_med", label: "Pace", num: true, fmt: (r) => sFmt(r.pace_med) },
+  { key: "sess_erro", label: "% sessões c/ erro", num: true, fmt: (r) => pct(r.sess_erro / (r.sessoes || 1)), sort: (r) => r.sess_erro / (r.sessoes || 1), title: "sessões com ao menos uma montagem incorreta" },
+  { key: "reinicios", label: "Reinícios", num: true },
+], D.lab_por_pratica, null);
+
+// ---------- PAINEL DA TURMA
+// filtros + seletor de turma; devolve a função que marca a turma escolhida
+function picker(host, onPick) {
+  const sel = document.createElement("select"), count = document.createElement("span");
+  sel.setAttribute("aria-label", "Turma"); sel.style.minWidth = "min(100%, 360px)"; count.className = "count";
+  const fill = (rows) => {
+    const cur = sel.value;
+    sel.innerHTML = rows.map((t) => `<option value="${D.turmas.indexOf(t)}">${esc(t.turma)} · ${t.alunos} alunos</option>`).join("");
+    count.textContent = `${rows.length} turmas`;
+    if ([...sel.options].some((o) => o.value === cur)) sel.value = cur; else if (rows.length) onPick(+sel.value);
+  };
+  host.append(sel, count);
+  const limpa = filtroTurmas(host, fill);
+  sel.innerHTML = D.turmas.map((t, i) => `<option value="${i}">${esc(t.turma)} · ${t.alunos} alunos</option>`).join("");
+  count.textContent = `${D.turmas.length} turmas`;
+  sel.addEventListener("change", () => onPick(+sel.value));
+  return (i) => { if (![...sel.options].some((o) => +o.value === i)) limpa(); sel.value = String(i); };
+}
+const marcaTurma = picker($("#pickTurma"), (i) => abrir(i));
+legend($("#lgLtPerfil"), PERF.slice(0, 3).map((p) => [p, PFCOL[p]]));
+
+// Scatter of z-scores, clamped to ±2.5. pts [{z_vel, z_acc, perfil, ...}]
+function scatter(host, pts) {
+  const W = fitW(host, 520), H = 300, Lm = 36, R = 12, T = 10, B = 30;
+  const svg = svgFor(host, W, H), iw = W - Lm - R, ih = H - T - B, lim = 2.5;
+  const sx = (v) => Lm + ((Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim)) * iw;
+  const sy = (v) => T + ih - ((Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim)) * ih;
+  [-2, -1, 0, 1, 2].forEach((k) => {
+    el("line", { x1: Lm, x2: W - R, y1: sy(k), y2: sy(k), class: k ? "gl" : "ax" }, svg);
+    el("line", { y1: T, y2: T + ih, x1: sx(k), x2: sx(k), class: k ? "gl" : "ax" }, svg);
+    el("text", { x: Lm - 6, y: sy(k) + 4, "text-anchor": "end" }, svg).textContent = k;
+    el("text", { x: sx(k), y: T + ih + 14, "text-anchor": "middle" }, svg).textContent = k;
+  });
+  el("text", { x: W - R, y: H - 2, "text-anchor": "end" }, svg).textContent = "velocidade (z) →";
+  el("text", { x: Lm + 4, y: T + 10 }, svg).textContent = "↑ acurácia (z)";
+  [["Alto", W - R - 4, T + 12, "end"], ["Baixo", Lm + 4, T + ih - 6, "start"]].forEach(([p, x, y, a]) => {
+    el("text", { x, y, "text-anchor": a, class: "lbl", style: `fill:var(${PFCOL[p]});font-weight:600` }, svg).textContent = p;
+  });
+  pts.forEach((p) => {
+    const c = el("circle", { cx: sx(p.z_vel), cy: sy(p.z_acc), r: 5, fill: `var(${PFCOL[p.perfil]})`, "fill-opacity": 0.85, stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    c.addEventListener("mousemove", (e) => showTip(e, `<b>${esc(p.aluno)}</b> · ${esc(p.perfil)}${trow("", "Acurácia", pct(p.acuracia))}${trow("", "Velocidade", num(p.velocidade, 1) + " práticas/h")}${trow("", "Pace", sFmt(p.pace))}${trow("", "Concluídas", `${p.concluidas} / ${p.praticas}`)}`));
+    c.addEventListener("mouseleave", hideTip);
+  });
+}
+
+const trilha = (r, praticas) => `<span class="trilha">${praticas.map((p) => {
+  const v = r.trilha[p];
+  const st = v ? (v[0] ? "ok" : "nok") : "";
+  const tt = v ? `${p}: ${v[0] ? "concluiu" : "não concluiu"} · acurácia ${pct(v[1])}${v[2] != null ? " · " + num(v[2], 1) + " min" : ""}` : `${p}: não iniciou`;
+  return `<i class="${st}" title="${esc(tt)}"></i>`;
+}).join("")}</span>`;
+const colsAluno = (praticas, comTurma) => [
+  { key: "aluno", label: "Aluno" },
+  ...(comTurma ? [{ key: "turma", label: "Turma" }] : []),
+  { key: "perfil", label: "Perfil", fmt: (r) => pill(r.perfil), sort: (r) => ["Baixo", "Intermediário", "Alto", "Sem dados"].indexOf(r.perfil), title: "ordena de Baixo para Alto" },
+  { key: "concluidas", label: "Completude", num: true, fmt: (r) => `${r.concluidas} / ${r.praticas}`, sort: (r) => r.praticas ? r.concluidas / r.praticas : -1, title: "práticas concluídas / iniciadas" },
+  { key: "trilha", label: "Trilha de práticas", fmt: (r) => trilha(r, praticas), sort: (r) => r.concluidas },
+  { key: "acuracia", label: "Acurácia", num: true, fmt: (r) => pct(r.acuracia), sort: (r) => r.acuracia ?? -1 },
+  { key: "velocidade", label: "Velocidade", num: true, fmt: (r) => r.velocidade == null ? "—" : num(r.velocidade, 1) + "/h", sort: (r) => r.velocidade ?? -1, title: "práticas concluídas por hora (média entre práticas)" },
+  { key: "tempo_med", label: "Tempo até acertar", num: true, fmt: (r) => minFmt(r.tempo_med), sort: (r) => r.tempo_med ?? 1e9 },
+  { key: "pace", label: "Pace", num: true, fmt: (r) => sFmt(r.pace), sort: (r) => r.pace ?? -1 },
+  { key: "erros", label: "Montagens erradas", num: true },
+  { key: "reinicios", label: "Reinícios", num: true },
+  { key: "minutos", label: "Minutos", num: true, fmt: (r) => num(r.minutos) },
+];
+const praticasDe = (t) => t.por_pratica.map((p) => p.pratica);
+
+function refBars(host, rows, key, { fmt, max, menorMelhor }) {
+  hbars(host, rows.filter((p) => p[key] != null).map((p) => {
+    const ref = labPrat[p.pratica]?.[key];
+    const pior = ref != null && (menorMelhor ? p[key] > ref : p[key] < ref);
+    return {
+      label: curto(p.pratica), value: p[key], ref, color: pior ? "--s2" : "--s1",
+      tip: `<div style="white-space:normal"><b>${esc(p.pratica)}</b></div>${trow(pior ? "--s2" : "--s1", "Turma", fmt(p[key]))}${trow("", "Lab", fmt(ref))}${trow("", "Concluíram", `${p.concluiram} de ${p.alunos}`)}${trow("", "Acurácia", pct(p.acuracia))}${trow("", "Pace", sFmt(p.pace_med))}`,
+    };
+  }), { fmt, max, labelW: 230, W: 540 });
+}
+
+function abrir(i) {
+  const t = D.turmas[i];
+  marcaTurma(i);
+  try { localStorage.setItem("lab-turma", t.turma); } catch (e) {}
+  $("#ltNome").textContent = t.turma;
+  $("#ltTipo").textContent = [t.periodo, t.cidade].filter(Boolean).join(" · ") || "Turma";
+  $("#ltMeta").textContent = `${t.alunos}${t.matriculados ? " de " + t.matriculados : ""} alunos com registro no Lab · ${num(t.sessoes)} sessões · ${num(t.horas, 1)} h de uso ativo · ${t.dias_uso} dias com uso, de ${dataBRano(t.inicio)} a ${dataBRano(t.fim)}`;
+  const nPerf = t.alunos - (t.perfis["Sem dados"] || 0);
+  $("#ltTiles").innerHTML = [
+    ["Completude", pct(compl(t)), `${t.concluidas} de ${t.tentadas} práticas iniciadas · Lab: ${pct(compl(K))}`],
+    ["Acurácia", pct(t.acuracia), `Lab: ${pct(K.acuracia)}`],
+    ["Velocidade", t.vel_med == null ? "—" : num(t.vel_med, 1) + " práticas/h", `tempo até acertar ${minFmt(t.tempo_med)} · Lab: ${minFmt(K.tempo_med)}`],
+    ["Pace", sFmt(t.pace_med), `entre ações · Lab: ${sFmt(K.pace_med)}`],
+    ["Perfil alto", pct(share(t, "Alto")), `${t.perfis.Alto || 0} de ${nPerf} alunos com dados`],
+    ["Perfil intermediário", pct(share(t, "Intermediário")), `${t.perfis["Intermediário"] || 0} alunos`],
+    ["Perfil baixo", pct(share(t, "Baixo")), `${t.perfis.Baixo || 0} alunos`],
+    ["Práticas", num(t.praticas), `${num(t.sessoes)} sessões`],
+  ].map(tile).join("");
+  const pp = t.por_pratica.filter((p) => !suspeita.has(p.pratica));
+  refBars($("#chLtCompl"), pp, "pct_concluiu", { fmt: (v) => pct(v), max: 1 });
+  refBars($("#chLtAcc"), pp, "acuracia", { fmt: (v) => pct(v), max: 1 });
+  refBars($("#chLtTempo"), pp, "tempo_med", { fmt: (v) => num(v, 1), menorMelhor: true });
+  scatter($("#chLtScatter"), t.alunos_lista.filter((a) => a.z_acc != null && a.z_vel != null));
+  sortableTable($("#tblLtAlunos"), colsAluno(praticasDe(t), false), t.alunos_lista, { key: "perfil", dir: 1 });
+}
+
+// ---------- ALUNOS
+const todos = D.turmas.flatMap((t) => t.alunos_lista);
+const todasPraticas = D.lab_por_pratica.map((p) => p.pratica);
+const fT = $("#fTurma"), fP = $("#fPerfil");
+let turmasFiltro = new Set(D.turmas.map((t) => t.turma));
+const fillTurmas = (rows) => { const cur = fT.value; fT.innerHTML = `<option value="">Todas as turmas do filtro (${rows.length})</option>` + rows.map((t) => `<option>${esc(t.turma)}</option>`).join(""); if (rows.some((t) => t.turma === cur)) fT.value = cur; turmasFiltro = new Set(rows.map((t) => t.turma)); filtra(); };
+PERF.forEach((p) => fP.insertAdjacentHTML("beforeend", `<option>${esc(p)}</option>`));
+const LIM = 500;
+const updAlunos = sortableTable($("#tblAlunos"), colsAluno(todasPraticas.filter((p) => p.startsWith("Prática")), true), todos, { key: "perfil", dir: 1 }, LIM);
+function filtra() {
+  const rows = todos.filter((a) => turmasFiltro.has(a.turma) && (!fT.value || a.turma === fT.value) && (!fP.value || a.perfil === fP.value));
+  $("#fCount").textContent = `${num(rows.length)} de ${num(todos.length)} alunos` + (rows.length > LIM ? ` · mostrando ${LIM}` : "");
+  updAlunos(rows);
+}
+fT.addEventListener("change", filtra); fP.addEventListener("change", filtra);
+filtroTurmas($("#fAlunosTurma"), fillTurmas);
+fillTurmas(D.turmas);
+
+// ---------- FEEDBACK DOCENTE
+const marcaFb = picker($("#pickFb"), (i) => feedback(i));
+function feedback(i) {
+  const t = D.turmas[i], f = t.feedback;
+  marcaFb(i);
+  const disp = f.matriculados ? `Dados disponíveis para ${f.com_dados} de ${f.matriculados} alunos` : `${f.com_dados} alunos com dados`;
+  const destaques = f.destaques.length ? `<ul>${f.destaques.map((d) => `<li><b>${esc(d.pratica)}:</b> montagem incorreta em ${d.sess_erro} de ${d.sessoes} sessões (${pct(d.sess_erro / d.sessoes)}).</li>`).join("")}</ul>` : `<p class="note">Nenhuma prática com sessões suficientes para destacar.</p>`;
+  const ligs = f.ligacoes.length ? f.ligacoes.map((l, k) => `<div class="focus"><b>${k === 0 ? "Ligação para conferir primeiro" : "Também conferir"} (${esc(curto(l.pratica))}, ${l.sessoes} sessões):</b> ${esc(l.descricao)}.<br>${esc(l.explicacao)}<span class="code">${esc(l.codigo)}</span></div>`).join("")
+    : `<p class="note">${f.sem_gabarito ? "As práticas desta turma ainda não têm gabarito de ligações (só Práticas 1 a 8 elétricas)." : "Nenhuma ligação errada recorrente nas práticas com gabarito."}</p>`;
+  const c = f.conceito;
+  const livro = c ? `<div class="book"><b>${esc(c.tema)}</b> (${esc(curto(c.pratica))}). ${esc(c.foco)}<br><br>“${esc(c.trecho)}”</div><p class="note" style="margin:6px 0 0">Fonte: ${esc(c.fonte)}.</p>` : `<p class="note">Sem trecho do livro mapeado para as práticas em destaque.</p>`;
+  const at = f.atencao.length ? `<ul>${f.atencao.map((a) => `<li><b>${esc(a.aluno)}:</b> acurácia ${pct(a.acuracia)}, ${a.velocidade == null ? "nenhuma prática concluída" : num(a.velocidade, 1) + " práticas/h"}${a.pratica ? `; pior resultado em ${esc(curto(a.pratica))}${a.concluiu ? "" : " (não concluiu)"}` : ""}.</li>`).join("")}</ul>${f.atencao_total > f.atencao.length ? `<p class="note">Mais ${f.atencao_total - f.atencao.length} alunos com perfil baixo no painel da turma.</p>` : ""}` : `<p class="note">Nenhum aluno com acurácia e velocidade abaixo da média do Lab.</p>`;
+  $("#fbCard").innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start">
+      <div><div class="eyebrow">RESUMO DOCENTE · FOCO NOS ERROS</div><div class="turma-head" style="margin-top:4px"><h2>${esc(t.turma)}</h2></div>
+      <p class="note" style="margin:0">${disp} · ${f.sessoes} sessões analisadas · completude ${pct(compl(t))} · acurácia ${pct(t.acuracia)}</p></div>
+      <button class="print-btn" type="button" onclick="print()">Imprimir / PDF</button>
+    </div>
+    <section style="margin-top:12px"><h3>Práticas com mais montagens incorretas</h3>${destaques}</section>
+    <section><h3>Ligações para conferir</h3>${ligs}</section>
+    <section><h3>Conceito do livro</h3>${livro}</section>
+    <section><h3>Alunos para acompanhar</h3>${at}</section>
+    <footer style="padding-top:12px;color:var(--muted);font-size:12px">As porcentagens são sessões com ao menos um marcador de montagem incorreta, não quantidade de eventos. Ligações comparadas ao gabarito de cada prática; revisar o esquema antes de concluir a causa.</footer>`;
+  try { localStorage.setItem("lab-fb", t.turma); } catch (e) {}
+}
+
+const salva = (k) => { try { const i = D.turmas.findIndex((t) => t.turma === localStorage.getItem(k)); return i >= 0 ? i : 0; } catch (e) { return 0; } };
+abrir(salva("lab-turma"));
+feedback(salva("lab-fb"));
+
+// ---------- tabs
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function select(btn, push = true) {
+  tabs.forEach((b) => { const on = b === btn; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; $("#" + b.getAttribute("aria-controls")).hidden = !on; });
+  if (push) history.replaceState(null, "", "#" + btn.id.slice(2));
+  try { localStorage.setItem("lab-tab", btn.id); } catch (e) {}
+}
+tabs.forEach((b, i) => {
+  b.addEventListener("click", () => select(b));
+  b.addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
+  });
+});
+const fromHash = location.hash && $("#b-" + location.hash.slice(1));
+let saved = null; try { saved = localStorage.getItem("lab-tab"); } catch (e) {}
+select(fromHash || (saved && $("#" + saved)) || tabs[0], false);
+addEventListener("hashchange", () => { const b = $("#b-" + location.hash.slice(1)); if (b) select(b, false); });
+
+// ---------- theme toggle (re-renders the computed-color charts)
+$("#themeBtn").addEventListener("click", () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("lab-theme", root.dataset.theme); } catch (e) {}
+  location.reload();
+});
+})();
+</script>
+</body>
+</html>
